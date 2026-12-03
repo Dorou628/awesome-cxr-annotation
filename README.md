@@ -24,6 +24,8 @@
 
 ## 交互分割与少样本分割
 
+- **Segment anything in medical images（MedSAM）** — Ma 等，*Nature Communications*，2024。原版使用图像和指定目标的框生成掩码，作者发布了预训练权重与框提示推理脚本。比较人工框与检测器预测框的效果，可以分辨初始定位和框内分割各带来多少误差。[论文](https://www.nature.com/articles/s41467-024-44824-z) · [实现与权重](https://github.com/bowang-lab/MedSAM)
+- **ScribblePrompt: Fast and Flexible Interactive Segmentation for Any Biomedical Image** — Wong 等，ECCV，2024。支持正负点击、涂划与框，提供轻量 UNet 权重。作者的迭代接口保留上次预测的 logits（阈值化前的分数图）；这关系到能否接续外部工具导出的二值掩码。论文同时报告模拟交互和真人标注实验。[论文](https://arxiv.org/abs/2312.07381) · [推理接口](https://github.com/halleewong/ScribblePrompt)
 - **DeepEdit: Deep Editable Learning for Interactive Segmentation of 3D Medical Images** — Diaz-Pinto 等，arXiv，2023。同一网络学习无点击自动分割与有点击修订，训练时从预测错误处模拟用户提示。其三维医学影像实验提供了比较“零点击初稿”和“逐次修正”的方法。[论文](https://arxiv.org/abs/2305.10655) · [作者实现说明](https://github.com/Project-MONAI/MONAILabel/wiki/DeepEdit)
 - **Reviving Iterative Training with Mask Guidance for Interactive Segmentation（RITM）** — Sofiiuk 等，arXiv，2021。将前一轮掩码与累积的正负点作为输入，支持从外部粗掩码开始修正。自然图像实验给出了“同一初稿需要几次点击才能达到目标重合度”的比较思路。[论文](https://arxiv.org/abs/2102.06583)
 - **From Visual Matching to Textual Conditioning: Cross-Domain Few-Shot Segmentation via Reference Inversion（RI-SAM3）** — Nie 等，arXiv，2026。用少量带掩码的参考图像学习类别的文本条件，再引导冻结的 SAM3 分割其他图像。这里的反馈来自跨图像复用的已标样例，其效果应在新的目标图像上评估。[论文](https://arxiv.org/abs/2611.04084) · [全文](https://arxiv.org/html/2611.04084v1)
@@ -36,8 +38,12 @@
 | **MS-CXR** | 胸片，8 种心肺影像发现，1,162 对短语与区域框 | 同一张片上，不同报告短语能否定位到各自区域？[PhysioNet](https://physionet.org/content/ms-cxr/1.1.0/) |
 | **CheXlocalize** | 胸片，10 类观察项。验证集和测试集有像素级参考，测试集另有独立读者组提供的分割和代表点 | 同一类别上，两组放射科医师给出的空间标注有多少差异？[斯坦福数据说明](https://aimi.stanford.edu/datasets/chexlocalize) · [读取代码](https://github.com/rajpurkarlab/cheXlocalize) |
 | **SIIM–ACR Pneumothorax Segmentation** | 胸片，气胸区域掩码及阴性样本 | 单病种条件下，可分别分析阳性片的边界误差和阴性片的误提示。[竞赛与数据](https://www.kaggle.com/competitions/siim-acr-pneumothorax-segmentation) |
+| **VinDr-CXR** | 胸片，训练集每张片由三位放射科医师独立阅片，含局部发现的框与整片判断 | 可按读者比较同类发现的有无和框位置差异。像素级边界一致性另需轮廓标注。[数据论文](https://doi.org/10.1038/s41597-022-01498-w) · [PhysioNet](https://physionet.org/content/vindr-cxr/1.0.0/) |
 
 ## 标注框架与工具
+
+- **BioViL / hi-ml-multimodal** — 微软发布的胸片图文定位示例和权重入口。给定胸片和一条发现描述，计算短语与图像区域的相似度，可在 MS-CXR 的短语与框配对上评价。像素级病灶边界需要独立分割参考。[原论文](https://doi.org/10.1007/978-3-031-20059-5_1) · [作者定位示例](https://github.com/microsoft/hi-ml/tree/main/hi-ml-multimodal/notebooks/phrase_grounding.ipynb)
+- **CheXpert / TorchXRayVision** — Irvin 等在 CheXpert 中研究胸片多标签预测和不确定标签。TorchXRayVision 的公开分类权重给出整片征象分数，输出类别依权重而异；区域候选与图像质量需各自的监督。[CheXpert 原论文](https://arxiv.org/abs/1901.07031) · [分类权重与类别映射](https://mlmed.org/torchxrayvision/models.html)
 
 - **MONAI Label: A framework for AI-assisted Interactive Labeling of 3D Medical Images** — Diaz-Pinto 等，arXiv，2022。框架连接影像客户端与推理服务，支持交互修订、保存标注和学习策略。阅读架构时可追踪两种不同尺度的反馈：一次点击更新本例，已保存的多例标注可用于更新模型。[论文](https://arxiv.org/abs/2203.12362) · [官方代码](https://github.com/Project-MONAI/MONAILabel)
 - **CVAT** — 通用视觉标注工具。交互分割器根据所接模型接收正负点或框，生成可继续编辑的区域。其界面可用于比较“排除局部像素”和“删除整个候选”各自对应的操作。[官方交互文档](https://docs.cvat.ai/docs/annotation/auto-annotation/ai-tools/)
