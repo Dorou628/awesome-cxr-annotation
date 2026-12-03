@@ -4,31 +4,39 @@
 
 [人机共标](#人机共标) · [胸片多征象定位](#胸片多征象定位) · [交互分割与少样本分割](#交互分割与少样本分割) · [数据集](#数据集) · [标注框架与工具](#标注框架与工具) · [评测与读者一致性](#评测与读者一致性)
 
-初读可从三个问题进入：医生会补上哪些模型漏掉的标注？看 **Filice 等**。怎样把同一张片上的不同描述对应到各自的区域？看 **MS-CXR**。模型已画出一版轮廓后，如何利用下一次点击？看 **RITM**。
+初读可从三个问题进入：医生会补上哪些模型漏掉的标注？看 **NIH 胸片上的人机共标**。怎样把同一张片上的不同描述对应到各自的区域？看 **MS-CXR**。模型已画出一版轮廓后，如何利用下一次点击？看 **RITM**。
 
 ## 人机共标
 
 关键词为 *co-labeling*、*human-in-the-loop annotation* 和 *adjudication*。比较这类工作时，值得看作者是否记录了医生主动新增的区域。只统计对已有候选的修改，会漏掉模型从未提出的目标。
 
-- **Crowdsourcing pneumothorax annotations using machine learning annotations on the NIH chest X-ray dataset** — Filice 等，*Journal of Digital Imaging*，2020。模型生成气胸和胸管候选，医生可以修改、删除或新增。在后续 4,355 次检查中，医生手工新增了 170 条气胸标注。这个计数说明了为什么候选接受率无法单独反映标注完整性。[原文与图 1–2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7165201/)
-- **Colon-Bench: An Agentic Workflow for Scalable Dense Lesion Annotation in Full-Procedure Colonoscopy Videos** — Hamdi 等，arXiv，2026。作者在完整结肠镜视频中依次提取候选时段、跟踪病灶、验证并交由人工审核，覆盖 14 类病灶。可迁移到静态胸片的是保留候选及其审核来源；跨帧跟踪依赖视频输入。[论文 v3](https://arxiv.org/abs/2603.25645v3) · [评测代码](https://github.com/ajhamdi/colon-bench-eval)
+- **NIH 胸片上的人机共标**（Filice 等，*Journal of Digital Imaging*，2020）。放射科医生先手工标出气胸和胸管，作者用这些标注训练模型，让它给下一批胸片打草稿，再由医生修改、删除或补画。在随后审核的 4,355 次检查中，医生补出了模型遗漏的 170 条气胸标注。 [Crowdsourcing pneumothorax annotations using machine learning annotations on the NIH chest X-ray dataset](https://pmc.ncbi.nlm.nih.gov/articles/PMC7165201/)
+
+- **Colon-Bench**（Hamdi 等，arXiv，2026）。怎样给一整段结肠镜视频标出病灶从何时出现、位于哪里？作者先筛出可疑片段，逐帧跟踪病灶，再用模型核查并由人工审核。最终的基准包含 528 段视频、14 类病灶，以及对应的框、掩码和文字描述。 [Colon-Bench: An Agentic Workflow for Scalable Dense Lesion Annotation in Full-Procedure Colonoscopy Videos](https://arxiv.org/abs/2603.25645v3) · [评测代码](https://github.com/ajhamdi/colon-bench-eval)
 
 ## 胸片多征象定位
 
 同一张胸片上的“这个区域属于哪种征象”“这句报告指向哪里”“哪些像素影响了模型回答”对应三种监督目标。阅读定位结果时，首先看作者用什么作为参考答案。
 
-- **A Structure-Aware Relation Network for Thoracic Diseases Detection and Segmentation** — Lian 等，arXiv，2021。SAR-Net 把解剖位置和疾病间关系引入实例检测与分割，配套 ChestX-Det 提供多类胸片异常的框和轮廓。适合研究同片多种发现及同类多个实例的标注方式。[论文](https://arxiv.org/abs/2104.10326) · [数据与格式](https://github.com/Deepwise-AILab/ChestX-Det-Dataset)
-- **Making the Most of Text Semantics to Improve Biomedical Vision–Language Processing** — Boecking 等，ECCV，2022。配套 MS-CXR 将胸片报告中的短语与局部框配对，同一张片中的不同发现可各有一组对应关系。适合评估报告驱动的候选定位，像素边界质量需要另有轮廓参考。[论文](https://doi.org/10.1007/978-3-031-20059-5_1) · [数据说明](https://physionet.org/content/ms-cxr/1.1.0/)
-- **Rethinking Visual Attribution for Chest X-ray Reasoning in Large Vision Language Models（MedFocus）** — Xiong 等，arXiv，2026。通过反事实编辑检验改变某个解剖区域是否影响胸片问答模型的输出，再比较归因方法能否找回这份证据。它解释“模型参考了哪里”；病灶轮廓描述“征象延伸到哪里”。[论文](https://arxiv.org/abs/2605.20158) · [项目页](https://gzxiong.github.io/medfocus/) · [代码与数据](https://github.com/gzxiong/medfocus)
-- **Pneumothorax detection and segmentation from chest X-ray radiographs using a patch-based fully convolutional encoder-decoder network（P-DeSeRay）** — Dumbrique 等，*Frontiers in Radiology*，2024。以气胸为单类任务，表 4 在同一数据集比较编码器和损失函数，并列报告分割重合度与检测敏感度，可用于分析边界改善是否伴随更多漏检。[论文与表 4](https://www.frontiersin.org/journals/radiology/articles/10.3389/fradi.2024.1424065/full)
+- **SAR-Net**（Lian 等，arXiv，2021）。给定一张胸片，SAR-Net 为每处疑似异常预测类别、位置框和轮廓。它在 Mask R-CNN 判断每个候选时加入三类线索：候选靠近哪个解剖结构、周围肺野是什么样、哪些异常常一起出现。作者在包含 13 类异常的 ChestX-Det 等数据上验证了这些线索能改善基线模型的表现。 [A Structure-Aware Relation Network for Thoracic Diseases Detection and Segmentation](https://arxiv.org/abs/2104.10326) · [数据与格式](https://github.com/Deepwise-AILab/ChestX-Det-Dataset)
+
+- **BioViL 与 MS-CXR**（Boecking 等，ECCV，2022）。作者先让语言模型学习放射科报告的用词和上下文，再用成对的胸片和整份报告训练 BioViL。虽然训练时只对齐整张图和整篇报告，模型也能在图上找出与某条描述相关的区域。作者发布了医生标出的短语与区域框配对数据 MS-CXR，用来检验这种局部定位能力。 [Making the Most of Text Semantics to Improve Biomedical Vision–Language Processing](https://doi.org/10.1007/978-3-031-20059-5_1) · [数据说明](https://physionet.org/content/ms-cxr/1.1.0/)
+
+- **MedFocus**（Xiong 等，arXiv，2026）。胸片问答模型说看到了病变，它给出的热图能指出回答时真正依赖的位置吗？作者改动影像中的局部内容，观察回答是否随之改变，发现常用归因方法经常指错位置。MedFocus 按肺野等解剖区域逐一检验其对回答的影响，在作者的对照中更准确地找到了模型使用的视觉证据。 [Rethinking Visual Attribution for Chest X-ray Reasoning in Large Vision Language Models](https://arxiv.org/abs/2605.20158) · [项目页](https://gzxiong.github.io/medfocus/) · [代码与数据](https://github.com/gzxiong/medfocus)
+
+- **P-DeSeRay**（Dumbrique 等，*Frontiers in Radiology*，2024）。模型把胸片分成小块提取特征，重建气胸的像素轮廓，并判断整片是否存在气胸。作者在 SIIM–ACR 和一家医院的胸片上分别评价了检测与分割；表 4 进一步比较了更换编码器和损失函数后，多少气胸能被检出、轮廓又画得多准。 [Pneumothorax detection and segmentation from chest X-ray radiographs using a patch-based fully convolutional encoder-decoder network](https://www.frontiersin.org/journals/radiology/articles/10.3389/fradi.2024.1424065/full)
 
 ## 交互分割与少样本分割
 
-- **Segment anything in medical images（MedSAM）** — Ma 等，*Nature Communications*，2024。原版使用图像和指定目标的框生成掩码，作者发布了预训练权重与框提示推理脚本。比较人工框与检测器预测框的效果，可以分辨初始定位和框内分割各带来多少误差。[论文](https://www.nature.com/articles/s41467-024-44824-z) · [实现与权重](https://github.com/bowang-lab/MedSAM)
-- **ScribblePrompt: Fast and Flexible Interactive Segmentation for Any Biomedical Image** — Wong 等，ECCV，2024。支持正负点击、涂划与框，提供轻量 UNet 权重。作者的迭代接口保留上次预测的 logits（阈值化前的分数图）；这关系到能否接续外部工具导出的二值掩码。论文同时报告模拟交互和真人标注实验。[论文](https://arxiv.org/abs/2312.07381) · [推理接口](https://github.com/halleewong/ScribblePrompt)
-- **DeepEdit: Deep Editable Learning for Interactive Segmentation of 3D Medical Images** — Diaz-Pinto 等，arXiv，2023。同一网络学习无点击自动分割与有点击修订，训练时从预测错误处模拟用户提示。其三维医学影像实验提供了比较“零点击初稿”和“逐次修正”的方法。[论文](https://arxiv.org/abs/2305.10655) · [作者实现说明](https://github.com/Project-MONAI/MONAILabel/wiki/DeepEdit)
-- **Reviving Iterative Training with Mask Guidance for Interactive Segmentation（RITM）** — Sofiiuk 等，arXiv，2021。将前一轮掩码与累积的正负点作为输入，支持从外部粗掩码开始修正。自然图像实验给出了“同一初稿需要几次点击才能达到目标重合度”的比较思路。[论文](https://arxiv.org/abs/2102.06583)
-- **From Visual Matching to Textual Conditioning: Cross-Domain Few-Shot Segmentation via Reference Inversion（RI-SAM3）** — Nie 等，arXiv，2026。用少量带掩码的参考图像学习类别的文本条件，再引导冻结的 SAM3 分割其他图像。这里的反馈来自跨图像复用的已标样例，其效果应在新的目标图像上评估。[论文](https://arxiv.org/abs/2611.04084) · [全文](https://arxiv.org/html/2611.04084v1)
+- **MedSAM**（Ma 等，*Nature Communications*，2024）。使用者在医学图像上框出一个器官或病灶，MedSAM 就预测框内目标的逐像素轮廓。作者用跨模态的医学图像和标注训练模型，并在多种分割任务上与原始 SAM 比较，检验同样给定目标位置时，医学训练能否改善轮廓。 [Segment anything in medical images](https://www.nature.com/articles/s41467-024-44824-z) · [实现与权重](https://github.com/bowang-lab/MedSAM)
+
+- **ScribblePrompt**（Wong 等，ECCV，2024）。医生可以在医学图像上点一下、划几笔或框出目标，模型据此画出轮廓，再随下一次提示修正。作者在训练时模拟这些操作，并请领域专家实际使用工具；在该用户实验中，相比表现次佳的对照方法，标注耗时减少了 28%。 [ScribblePrompt: Fast and Flexible Interactive Segmentation for Any Biomedical Image](https://arxiv.org/abs/2312.07381) · [推理接口](https://github.com/halleewong/ScribblePrompt)
+
+- **DeepEdit**（Diaz-Pinto 等，arXiv，2023）。同一个网络先在三维影像上自动画出器官或病灶，再根据医生点出的漏画和多画位置修改轮廓。训练时，作者让程序在预测错误处模拟点击，使网络同时学会起草和修订，并在前列腺影像及腹部 CT 上验证了这两种用法。 [DeepEdit: Deep Editable Learning for Interactive Segmentation of 3D Medical Images](https://arxiv.org/abs/2305.10655) · [作者实现说明](https://github.com/Project-MONAI/MONAILabel/wiki/DeepEdit)
+
+- **RITM**（Sofiiuk 等，arXiv，2021）。用户点出哪些位置应纳入、哪些应排除，模型把这些点与上一版轮廓一同读入，直接预测新版轮廓。因此既可以从第一个点开始标，也可以接手其他模型画错的掩码。作者在自然图像实验中发现，训练数据的多样性和标注质量会显著影响点击修边的效果。 [Reviving Iterative Training with Mask Guidance for Interactive Segmentation](https://arxiv.org/abs/2102.06583)
+
+- **RI-SAM3**（Nie 等，arXiv，2026）。只给几张已圈出同类目标的参考图，怎样在外观不同的新图上找到它？作者固定 SAM3 的权重，把参考样例的信息学成一组可重复使用的类别提示。之后每张新图都能用同一组提示分割目标，省去逐张与参考图匹配的步骤。 [From Visual Matching to Textual Conditioning: Cross-Domain Few-Shot Segmentation via Reference Inversion](https://arxiv.org/abs/2611.04084) · [全文](https://arxiv.org/html/2611.04084v1)
 
 ## 数据集
 
@@ -38,20 +46,25 @@
 | **MS-CXR** | 胸片，8 种心肺影像发现，1,162 对短语与区域框 | 同一张片上，不同报告短语能否定位到各自区域？[PhysioNet](https://physionet.org/content/ms-cxr/1.1.0/) |
 | **CheXlocalize** | 胸片，10 类观察项。验证集和测试集有像素级参考，测试集另有独立读者组提供的分割和代表点 | 同一类别上，两组放射科医师给出的空间标注有多少差异？[斯坦福数据说明](https://aimi.stanford.edu/datasets/chexlocalize) · [读取代码](https://github.com/rajpurkarlab/cheXlocalize) |
 | **SIIM–ACR Pneumothorax Segmentation** | 胸片，气胸区域掩码及阴性样本 | 单病种条件下，可分别分析阳性片的边界误差和阴性片的误提示。[竞赛与数据](https://www.kaggle.com/competitions/siim-acr-pneumothorax-segmentation) |
-| **VinDr-CXR** | 胸片，训练集每张片由三位放射科医师独立阅片，含局部发现的框与整片判断 | 可按读者比较同类发现的有无和框位置差异。像素级边界一致性另需轮廓标注。[数据论文](https://doi.org/10.1038/s41597-022-01498-w) · [PhysioNet](https://physionet.org/content/vindr-cxr/1.0.0/) |
+| **VinDr-CXR** | 胸片，训练集每张片由三位放射科医师独立阅片，含局部发现的框与整片判断 | 作者保留训练集各位读者的判断，研究者可以在同一张片上比较哪些异常有人发现、有人漏掉，以及不同读者画框的位置有多大差异。[数据论文](https://doi.org/10.1038/s41597-022-01498-w) · [PhysioNet](https://physionet.org/content/vindr-cxr/1.0.0/) |
 
 ## 标注框架与工具
 
-- **BioViL / hi-ml-multimodal** — 微软发布的胸片图文定位示例和权重入口。给定胸片和一条发现描述，计算短语与图像区域的相似度，可在 MS-CXR 的短语与框配对上评价。像素级病灶边界需要独立分割参考。[原论文](https://doi.org/10.1007/978-3-031-20059-5_1) · [作者定位示例](https://github.com/microsoft/hi-ml/tree/main/hi-ml-multimodal/notebooks/phrase_grounding.ipynb)
-- **CheXpert / TorchXRayVision** — Irvin 等在 CheXpert 中研究胸片多标签预测和不确定标签。TorchXRayVision 的公开分类权重给出整片征象分数，输出类别依权重而异；区域候选与图像质量需各自的监督。[CheXpert 原论文](https://arxiv.org/abs/1901.07031) · [分类权重与类别映射](https://mlmed.org/torchxrayvision/models.html)
+- **BioViL 定位示例**。输入一张胸片和一句影像描述，示例计算这句话与图像各处的相似度，并显示最相符的区域。模型的训练方法和 MS-CXR 评测见上文「胸片多征象定位」。[作者的运行示例](https://github.com/microsoft/hi-ml/tree/main/hi-ml-multimodal/notebooks/phrase_grounding.ipynb)
 
-- **MONAI Label: A framework for AI-assisted Interactive Labeling of 3D Medical Images** — Diaz-Pinto 等，arXiv，2022。框架连接影像客户端与推理服务，支持交互修订、保存标注和学习策略。阅读架构时可追踪两种不同尺度的反馈：一次点击更新本例，已保存的多例标注可用于更新模型。[论文](https://arxiv.org/abs/2203.12362) · [官方代码](https://github.com/Project-MONAI/MONAILabel)
+- **CheXpert**（Irvin 等，AAAI，2019）。作者从胸片报告里提取 14 项影像发现，保留医生写下的“不确定”，并用这些标签训练模型从胸片预测各项发现。对照实验显示，训练时如何处理“不确定”，效果会因征象而异。[CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison](https://arxiv.org/abs/1901.07031)
+
+- **TorchXRayVision**。提供可直接运行的胸片分类模型。输入整张胸片，模型返回所支持征象各自的分数，适合研究整片判读。[分类权重与类别映射](https://mlmed.org/torchxrayvision/models.html)
+
+- **MONAI Label**（Diaz-Pinto 等，arXiv，2022）。作者把分割模型接到医生使用的阅片软件中：模型先画，医生在原图上修正并保存，积累的标注可以用于下一轮训练。框架还支持选择下一例待标影像。作者在两个公开数据集上观察到，使用交互模型能缩短标注时间。 [MONAI Label: A framework for AI-assisted Interactive Labeling of 3D Medical Images](https://arxiv.org/abs/2203.12362) · [官方代码](https://github.com/Project-MONAI/MONAILabel)
+
 - **CVAT** — 通用视觉标注工具。交互分割器根据所接模型接收正负点或框，生成可继续编辑的区域。其界面可用于比较“排除局部像素”和“删除整个候选”各自对应的操作。[官方交互文档](https://docs.cvat.ai/docs/annotation/auto-annotation/ai-tools/)
 
 ## 评测与读者一致性
 
-- **Grounding Radiology Reports in 3D Chest CT: Results of the ReXGrounding Challenge** — Baharoon 等，arXiv，2026。给定胸部 CT 和报告发现，参赛系统输出逐项三维掩码。在 50 例 CT 的双读子集中，两组放射科医生之间的命中率为 0.76，Dice 为 0.32。这组结果说明，两组读者可以经常找到同一处发现，同时对它的范围有明显分歧。数字适用于该 CT 子集。[论文与读者对照](https://arxiv.org/abs/2611.23862)
-- **Understanding metric-related pitfalls in image analysis validation** — Reinke、Tizabi 等，*Nature Methods*，2024。系统整理图像分析指标与应用目标不匹配时产生的陷阱。对多类标注尤其有用的是先确定统计单位，再选择按病例、实例或像素汇总的指标。[论文](https://doi.org/10.1038/s41592-023-02150-0)
+- **ReXGrounding**（Baharoon 等，arXiv，2026）。这项挑战要求模型逐条读取胸部 CT 报告，在三维影像中勾出每条发现对应的区域。作者分别评价是否找对位置和轮廓重合程度，并用 50 例 CT 比较两组医生的标注：命中率为 0.76，衡量体积重合的 Dice 为 0.32。即使找到了同一处异常，医生对范围的判断仍可能相差很大。 [Grounding Radiology Reports in 3D Chest CT: Results of the ReXGrounding Challenge](https://arxiv.org/abs/2611.23862)
+
+- **图像分析评测中的指标陷阱**（Reinke、Tizabi 等，*Nature Methods*，2024）。为什么分割分数很高，模型仍可能漏掉重要目标？作者通过多轮专家讨论，归纳指标选择、计算和汇总时常见的陷阱，并用图例说明。例如，按像素统计重合度时，大病灶可能主导总分；按病灶逐个统计命中，才看得见小病灶漏掉了多少。 [Understanding metric-related pitfalls in image analysis validation](https://doi.org/10.1038/s41592-023-02150-0)
 
 | 评价对象 | 指标与解释 |
 | --- | --- |
