@@ -52,7 +52,7 @@
 
 **从模型初稿到人工定稿，中间有哪些操作？** 看 CVAT 和 Encord 怎样用点击修边，Roboflow 和 Label Studio 怎样生成一批待审初稿，Labelbox 怎样找出读者有分歧的图，以及 3D Slicer 中的 MONAI Label 怎样把修订标签用于下一轮训练。[六个平台的标注方式、AI 闭环与胸片走查示例](docs/annotation-platforms.md)
 
-**同一张气胸胸片在两个编辑器里怎么改？** 从删除误报、补画漏标、修正边界到复核提交，六组并排截图展示了 CVAT 与 Label Studio 的实际操作和定稿。[查看完整标注流程与交互差异](docs/cvat-label-studio-walkthrough.md)
+**给气胸点一个前景点，再加两个背景点，模型会改掉多少越界？** 在 CVAT 和 Label Studio 中实测同一 SlimSAM，逐步对照两个编辑器里的候选、人工取舍与最终提交，并用公开掩码核验结果。[同一张胸片的 AI 提示、候选与定稿图解](docs/cvat-label-studio-walkthrough.md)
 
 - **BioViL 定位示例**。输入一张胸片和一句影像描述，示例计算这句话与图像各处的相似度，并显示最相符的区域。模型的训练方法和 MS-CXR 评测见上文「胸片多征象定位」。[作者的运行示例](https://github.com/microsoft/hi-ml/tree/main/hi-ml-multimodal/notebooks/phrase_grounding.ipynb)
 

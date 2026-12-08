@@ -4,7 +4,7 @@
 
 截至 2026-12-08，选取两份当年视觉标注工具综述共同收录的五个通用平台，再用 3D Slicer + MONAI Label 补充医学影像实例。下表按各平台的官方操作指南整理。[Ultralytics 平台比较](https://www.ultralytics.com/blog/auto-labeling-active-learning-tools) · [Lightly 平台比较](https://www.lightly.ai/blog/data-annotation-tools)
 
-想看实际界面，可从同一张气胸胸片入手，逐步对照两个社区版怎样选中误报、闭合新轮廓、拖回越界顶点，以及提交后去哪里找定稿。[CVAT 与 Label Studio 六步截图对照](cvat-label-studio-walkthrough.md)
+在同一张公开气胸胸片上，我们用 CVAT 和 Label Studio 调用同一 SlimSAM，记录正负点如何改变候选，以及人为何舍弃一次高分建议并转回人工修正。[两个社区版的实际界面、五组提示与定稿核验](cvat-label-studio-walkthrough.md)
 
 ## 平台对照
 
