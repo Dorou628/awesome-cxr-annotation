@@ -14,6 +14,8 @@
 
 - **Colon-Bench**（Hamdi 等，arXiv，2026）。怎样给一整段结肠镜视频标出病灶从何时出现、位于哪里？作者先筛出可疑片段，逐帧跟踪病灶，再用模型核查并由人工审核。最终的基准包含 528 段视频、14 类病灶，以及对应的框、掩码和文字描述。 [Colon-Bench: An Agentic Workflow for Scalable Dense Lesion Annotation in Full-Procedure Colonoscopy Videos](https://arxiv.org/abs/2603.25645v3) · [评测代码](https://github.com/ajhamdi/colon-bench-eval)
 
+- **MUHA**（Sbeyti 等，arXiv，2026）。检测器可以认对物体，却把框画偏。作者用框的颜色提示定位不确定性，让 120 名参与者审核道路图像中的模型候选。提示组平均每张用时从 26.69 秒降至 24.76 秒，框的平均交并比提高了 0.70 个百分点。总体用时差异在单侧检验中显著，在双侧混合效应分析中未达显著。图 4 按图像难度拆开比较，展示提示在哪些审核任务中更有价值。[From Model Uncertainty to Human Attention: Localization-Aware Visual Cues for Scalable Annotation Review](https://arxiv.org/abs/2605.12303) · [审核界面](https://mos-ks.github.io/MUHA/)
+
 ## 胸片多征象定位
 
 同一张胸片上的“这个区域属于哪种征象”“这句报告指向哪里”“哪些像素影响了模型回答”对应三种监督目标。阅读定位结果时，首先看作者用什么作为参考答案。
@@ -25,6 +27,8 @@
 - **MedFocus**（Xiong 等，arXiv，2026）。胸片问答模型说看到了病变，它给出的热图能指出回答时真正依赖的位置吗？作者改动影像中的局部内容，观察回答是否随之改变，发现常用归因方法经常指错位置。MedFocus 按肺野等解剖区域逐一检验其对回答的影响，在作者的对照中更准确地找到了模型使用的视觉证据。 [Rethinking Visual Attribution for Chest X-ray Reasoning in Large Vision Language Models](https://arxiv.org/abs/2605.20158) · [项目页](https://gzxiong.github.io/medfocus/) · [代码与数据](https://github.com/gzxiong/medfocus)
 
 - **P-DeSeRay**（Dumbrique 等，*Frontiers in Radiology*，2024）。模型把胸片分成小块提取特征，重建气胸的像素轮廓，并判断整片是否存在气胸。作者在 SIIM–ACR 和一家医院的胸片上分别评价了检测与分割；表 4 进一步比较了更换编码器和损失函数后，多少气胸能被检出、轮廓又画得多准。 [Pneumothorax detection and segmentation from chest X-ray radiographs using a patch-based fully convolutional encoder-decoder network](https://www.frontiersin.org/journals/radiology/articles/10.3389/fradi.2024.1424065/full)
+
+- **CF2Seg**（Xi 等，*npj Digital Medicine*，2026）。给定同一张胸片，只提供病名、补上位置短语、或提供完整影像所见，会怎样影响病灶轮廓？作者在编码和解码阶段分别引入所见文本。图 2 显示，CF2Seg 在病灶级任务上随描述变详细而改善，部分基线未呈现同样趋势。训练所用的所见经过检索、生成和人工核验，真实报告的迁移效果需另行考察。[Grounding Radiology Report Findings into Medical Image Segmentation](https://doi.org/10.1038/s41746-026-03051-0) · [作者代码](https://github.com/Merwin520/Report-Guided-Segmentation)
 
 ## 交互分割与少样本分割
 
@@ -38,10 +42,15 @@
 
 - **RI-SAM3**（Nie 等，arXiv，2026）。只给几张已圈出同类目标的参考图，怎样在外观不同的新图上找到它？作者固定 SAM3 的权重，把参考样例的信息学成一组可重复使用的类别提示。之后每张新图都能用同一组提示分割目标，省去逐张与参考图匹配的步骤。 [From Visual Matching to Textual Conditioning: Cross-Domain Few-Shot Segmentation via Reference Inversion](https://arxiv.org/abs/2611.04084) · [全文](https://arxiv.org/html/2611.04084v1)
 
+- **MultiverSeg**（Wong 等，ICCV，2025）。标注者每完成一张图，模型便可把该图和最终掩码作为下一张同任务图像的参考，并继续接受点击或涂画修边。在未见任务上达到 Dice 0.90 时，相比交互分割基线，整批模拟点击数减少 36%，模拟涂画步数减少 25%。这项实验衡量跨图复用样例能省下多少次操作。[MultiverSeg: Scalable Interactive Segmentation of Biomedical Imaging Datasets with In-Context Guidance](https://openaccess.thecvf.com/content/ICCV2025/papers/Wong_MultiverSeg_Scalable_Interactive_Segmentation_of_Biomedical_Imaging_Datasets_with_In-Context_ICCV_2025_paper.pdf) · [项目与代码](https://multiverseg.csail.mit.edu/)
+
+- **Learning What To Ask For When**（Torpey 等，CVPR Workshops，2026）。如果每张已标图都会成为后续样例，先标哪张会影响整批成本吗？作者固定 MultiverSeg，对相同的十张图更换标注顺序，观察到最终 Dice 和模拟点击数均随顺序变化。将各个起点的结果取平均后，优先处理高不确定性或低不确定性图像均未稳定优于随机排序；事后挑出最佳起点时，两种策略才表现出一致收益。[Learning What To Ask For When: Image Ordering for In-Context Interactive Medical Image Segmentation](https://openaccess.thecvf.com/content/CVPR2026W/PHAROS-AIF-MIH/papers/Torpey_Learning_What_To_Ask_For_When_Image_Ordering_for_In-Context_CVPRW_2026_paper.pdf)
+
 ## 数据集
 
 | 数据集 | 模态与标注粒度 | 能回答的研究问题 |
 | --- | --- | --- |
+| **CheXTemporal**（Prakash 等，arXiv，2026） | 同一患者的既往与当前胸片；金标准包含病变框、跨时间的区域对应关系，以及新发、加重、稳定、好转或消退标签 | 同一种异常可以在一处加重、另一处新发。作者用 Prog-JEPA 分别评估变化分类与变化定位，可据此区分模型是否答对趋势、是否看对部位。[CheXTemporal: A Dataset for Temporally-Grounded Reasoning in Chest Radiography](https://arxiv.org/abs/2605.11304v2) |
 | **ChestX-Det** | 3,578 张胸片，13 类疾病或异常，实例框和轮廓多边形 | 多种异常共存时，模型能否给出正确类别，并定位到对应实例？[作者仓库](https://github.com/Deepwise-AILab/ChestX-Det-Dataset) |
 | **MS-CXR** | 胸片，8 种心肺影像发现，1,162 对短语与区域框 | 同一张片上，不同报告短语能否定位到各自区域？[PhysioNet](https://physionet.org/content/ms-cxr/1.1.0/) |
 | **CheXlocalize** | 胸片，10 类观察项。验证集和测试集有像素级参考，测试集另有独立读者组提供的分割和代表点 | 同一类别上，两组放射科医师给出的空间标注有多少差异？[斯坦福数据说明](https://aimi.stanford.edu/datasets/chexlocalize) · [读取代码](https://github.com/rajpurkarlab/cheXlocalize) |
