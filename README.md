@@ -16,6 +16,10 @@
 
 - **MUHA**（Sbeyti 等，arXiv，2026）。检测器可以认对物体，却把框画偏。作者用框的颜色提示定位不确定性，让 120 名参与者审核道路图像中的模型候选。提示组平均每张用时从 26.69 秒降至 24.76 秒，框的平均交并比提高了 0.70 个百分点。总体用时差异在单侧检验中显著，在双侧混合效应分析中未达显著。图 4 按图像难度拆开比较，展示提示在哪些审核任务中更有价值。[From Model Uncertainty to Human Attention: Localization-Aware Visual Cues for Scalable Annotation Review](https://arxiv.org/abs/2605.12303) · [审核界面](https://mos-ks.github.io/MUHA/)
 
+- **SAM 3 的数据生产流程**（Carion 等，ICLR，2026）。给定短语或示例框，SAM 3 在图像或视频中分割符合概念的所有实例。作者把审核拆成两个问题：逐个检查候选是否符合描述、边界是否合格，再回看整图检查同类目标是否标全。人工补回遗漏的掩码，核验后的掩码用于训练下一轮候选模型，人工审核答案也用于训练自动审核器。[SAM 3: Segment Anything with Concepts](https://proceedings.iclr.cc/paper_files/paper/2026/hash/e0982cbc81401df3430ee1ff780dc7a2-Abstract-Conference.html) · [图 5 与数据生产流程](https://arxiv.org/html/2511.16719v2#S4)
+
+- **用是非题训练分割模型**（Goswami、Chakraborty，WACV，2025）。模型先从像素级标注学习分割，再从未标图像中选出自己拿不准、内容又尽量不重复的一批，询问“这张图里有没有自行车？”之类的问题。回答只说明类别是否出现，模型据此更新。在三个自然图像数据集的用户实验中，回答一题平均用时 2–4 秒；作者另用测试集掩码衡量最终分割质量。[Active Learning for Image Segmentation with Binary User Feedback](https://openaccess.thecvf.com/content/WACV2025/papers/Goswami_Active_Learning_for_Image_Segmentation_with_Binary_User_Feedback_WACV_2025_paper.pdf)
+
 ## 胸片多征象定位
 
 同一张胸片上的“这个区域属于哪种征象”“这句报告指向哪里”“哪些像素影响了模型回答”对应三种监督目标。阅读定位结果时，首先看作者用什么作为参考答案。
