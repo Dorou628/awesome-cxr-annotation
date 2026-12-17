@@ -4,7 +4,7 @@
 
 [人机共标](#人机共标) · [胸片多征象定位](#胸片多征象定位) · [交互分割与少样本分割](#交互分割与少样本分割) · [数据集](#数据集) · [标注框架与工具](#标注框架与工具) · [评测与读者一致性](#评测与读者一致性)
 
-**按问题阅读。** 想了解怎样以低成本向人提问，可以从 Goswami 等的二元反馈开始。想区分“已画的对不对”和“整张图标全了吗”，看 SAM 3 的数据生产流程。想知道一次修订怎样减少后续图像上的操作，看 MultiverSeg。七篇研究的原图和证据见[第 2 周调研记录](weekly/week2/README.md)。
+**按问题阅读。** 想了解怎样以低成本向人提问，可以从 Goswami 等的二元反馈开始。想区分“已画的对不对”和“整张图标全了吗”，看 SAM 3 的数据生产流程。想知道一次修订怎样减少后续图像上的操作，看 MultiverSeg。七篇研究的原图和证据见[第 2 周调研记录](weekly/week2/README.md)。怎样挑选历史样例并提前发现分割风险，见[第 3 周调研记录](weekly/week3/README.md)。
 
 ## 人机共标
 
@@ -56,6 +56,8 @@
 - **RI-SAM3**（Nie 等，arXiv，2026）。只给几张已圈出同类目标的参考图，怎样在外观不同的新图上找到它？作者固定 SAM3 的权重，把参考样例的信息学成一组可重复使用的类别提示。之后每张新图都能用同一组提示分割目标，省去逐张与参考图匹配的步骤。 [From Visual Matching to Textual Conditioning: Cross-Domain Few-Shot Segmentation via Reference Inversion](https://arxiv.org/abs/2611.04084) · [全文](https://arxiv.org/html/2611.04084v1)
 
 - **MultiverSeg**（Wong 等，ICCV，2025）。标注者每完成一张图，模型便可把该图和最终掩码作为下一张同任务图像的参考，并继续接受点击或涂画修边。在未见任务上达到 Dice 0.90 时，相比交互分割基线，整批模拟点击数减少 36%，模拟涂画步数减少 25%。这项实验衡量跨图复用样例能省下多少次操作。[MultiverSeg: Scalable Interactive Segmentation of Biomedical Imaging Datasets with In-Context Guidance](https://openaccess.thecvf.com/content/ICCV2025/papers/Wong_MultiverSeg_Scalable_Interactive_Segmentation_of_Biomedical_Imaging_Datasets_with_In-Context_ICCV_2025_paper.pdf) · [项目与代码](https://multiverseg.csail.mit.edu/)
+
+- **Context Matters**（Gehad 等，arXiv，2026）。给 MultiverSeg 只选一张参考图时，按 DINOv3 特征相似度检索比随机抽样在 EchoNet 和 WBC 上的中位 IoU 分别高 0.16 和 0.14。另一项实验用随机配对训练分类器，仅凭查询图与参考图的特征，在生成掩码前预测分割是否会低于任务阈值。[论文](https://arxiv.org/abs/2608.05333) · [四张原图、实验对照与解读](weekly/week3/context-matters.md)
 
 - **Learning What To Ask For When**（Torpey 等，CVPR Workshops，2026）。如果每张已标图都会成为后续样例，先标哪张会影响整批成本吗？作者固定 MultiverSeg，对相同的十张图更换标注顺序，观察到最终 Dice 和模拟点击数均随顺序变化。将各个起点的结果取平均后，优先处理高不确定性或低不确定性图像均未稳定优于随机排序；事后挑出最佳起点时，两种策略才表现出一致收益。[Learning What To Ask For When: Image Ordering for In-Context Interactive Medical Image Segmentation](https://openaccess.thecvf.com/content/CVPR2026W/PHAROS-AIF-MIH/papers/Torpey_Learning_What_To_Ask_For_When_Image_Ordering_for_In-Context_CVPRW_2026_paper.pdf)
 
