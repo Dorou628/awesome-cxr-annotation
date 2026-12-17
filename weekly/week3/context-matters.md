@@ -2,7 +2,7 @@
 
 Youssef Gehad、Emmanuel Zerefa、Krish Kabra、Guha Balakrishnan，2026 年 8 月 5 日，arXiv 预印本。
 
-[Context Matters: Support Set Selection and Failure Detection for In-Context Medical Image Segmentation](https://arxiv.org/abs/2608.05333) · [原文 PDF](https://arxiv.org/pdf/2608.05333) · [一分钟复述](#一分钟复述)
+[Context Matters: Support Set Selection and Failure Detection for In-Context Medical Image Segmentation](https://arxiv.org/abs/2608.05333) · [原文 PDF](https://arxiv.org/pdf/2608.05333)
 
 **同一张待标图，换一组参考样例，模型画出的边界可能就变了。** 作者先问，固定样例数量时，怎么选能让初稿更准？接着问，看完待标图和这一组参考图，能否在生成掩码前就预警这次分割可能不达标？
 
@@ -126,14 +126,6 @@ Youssef Gehad、Emmanuel Zerefa、Krish Kabra、Guha Balakrishnan，2026 年 8 �
 | 当前图与样例已定，已有初稿 | 人怎样点选修正，修好的图怎样帮到下一张？ | [MultiverSeg](../week2/multiverseg.md) |
 
 **可以验证的下一步。** 固定查询图、历史库、K、模型权重和模拟点击规则，只改变随机取样与相似检索。先比较初稿 IoU，再看达到同一目标质量所需点击数、预算内未达标率和检索等待时间。若要接入预警，先在留出的 Top-K 配对上单独评测分类器，再比较提醒前后的人工总耗时。这是延伸实验建议。
-
-## 一分钟复述
-
-> MultiverSeg 能根据以前标过的图和掩码来分割新图。Context Matters 追问，参考名额有限时，到底该选谁？如果选完还是不合适，能不能提前知道？
->
-> 第一个实验用冻结的 DINOv3 提取图像特征，按余弦相似度选出最接近的 K 张，带上它们的掩码给 MultiverSeg。只选一张时，心脏超声和白细胞核任务的中位 IoU 分别比随机抽样高 0.16 和 0.14。参考图多了，差距就缩小了。
->
-> 第二个实验把随机抽样时跑过的分割结果变成训练题。低于任务中位 IoU 就记作失败。作者训练了一个 Transformer，只看待标图和参考图的特征，在生成掩码前给出预警。四个任务总体 AUROC 为 0.69 到 0.80。下一步要验证的是，换成相似检索选出的样例后，预警还准不准，以及能否让人少改几次。
 
 ---
 
