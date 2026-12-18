@@ -4,7 +4,7 @@
 
 [人机共标](#人机共标) · [胸片多征象定位](#胸片多征象定位) · [交互分割与少样本分割](#交互分割与少样本分割) · [数据集](#数据集) · [标注框架与工具](#标注框架与工具) · [评测与读者一致性](#评测与读者一致性)
 
-**按问题阅读。** 想了解怎样以低成本向人提问，可以从 Goswami 等的二元反馈开始。想区分“已画的对不对”和“整张图标全了吗”，看 SAM 3 的数据生产流程。想知道一次修订怎样减少后续图像上的操作，看 MultiverSeg。七篇研究的原图和证据见[第 2 周调研记录](weekly/week2/README.md)。怎样挑选历史样例、提前发现分割风险，以及只点一次时怎样画准边界，见[第 3 周调研记录](weekly/week3/README.md)。
+**按问题阅读。** 想了解怎样以低成本向人提问，可以从 Goswami 等的二元反馈开始。想区分“已画的对不对”和“整张图标全了吗”，看 SAM 3 的数据生产流程。想知道一次修订怎样减少后续图像上的操作，看 MultiverSeg。七篇研究的原图和证据见[第 2 周调研记录](weekly/week2/README.md)。怎样挑选参考样例、预警分割失败、改善单击轮廓和优先返修难例，见[第 3 周调研记录](weekly/week3/README.md)。
 
 ## 人机共标
 
@@ -60,6 +60,8 @@
 - **Context Matters**（Gehad 等，arXiv，2026）。给 MultiverSeg 只选一张参考图时，按 DINOv3 特征相似度检索比随机抽样在 EchoNet 和 WBC 上的中位 IoU 分别高 0.16 和 0.14。另一项实验用随机配对训练分类器，仅凭查询图与参考图的特征，在生成掩码前预测分割是否会低于任务阈值。[论文](https://arxiv.org/abs/2608.05333) · [四张原图、实验对照与解读](weekly/week3/context-matters.md)
 
 - **Controlled One-Click**（Wang-Chi-Shiun 等，arXiv，2026）。只在目标内点一次，模型怎样利用已标样例画准边界？作者将 100 对训练样例合成一份固定参考，在 MultiverSeg 融合特征后依次调整空间和通道权重。与共用同一参考的基线相比，三项任务的平均 Dice-AUC 提高 0.51–0.85 个百分点。能否减少后续修边仍待验证。[论文](https://arxiv.org/abs/2611.28890) · [三张原图、架构与消融实验](weekly/week3/controlled-one-click.md)
+
+- **Mask to Concept（M2C）**（Zhou 等，MICCAI，2026）。冻结 SAM 3，用少量已标掩码优化共享概念提示。系统结合预测熵和两种提示的分割分歧挑选难例，人工修正后继续更新提示。在 Kvasir-SEG 的 1,000 张图上，达到整批 Dice 90% 所需的模拟人工标注量从只看熵的 345 张降至两项合用的 155 张。[网页全文](https://arxiv.org/html/2606.26711v2) · [代码](https://github.com/Huster-Hq/M2C) · [四张原图与 MultiverSeg 等方法的对比](weekly/week3/mask-to-concept.md)
 
 - **Learning What To Ask For When**（Torpey 等，CVPR Workshops，2026）。如果每张已标图都会成为后续样例，先标哪张会影响整批成本吗？作者固定 MultiverSeg，对相同的十张图更换标注顺序，观察到最终 Dice 和模拟点击数均随顺序变化。将各个起点的结果取平均后，优先处理高不确定性或低不确定性图像均未稳定优于随机排序；事后挑出最佳起点时，两种策略才表现出一致收益。[Learning What To Ask For When: Image Ordering for In-Context Interactive Medical Image Segmentation](https://openaccess.thecvf.com/content/CVPR2026W/PHAROS-AIF-MIH/papers/Torpey_Learning_What_To_Ask_For_When_Image_Ordering_for_In-Context_CVPRW_2026_paper.pdf)
 
