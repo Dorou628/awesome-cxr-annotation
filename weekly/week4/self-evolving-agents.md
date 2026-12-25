@@ -25,9 +25,9 @@ Huan-ang Gao 等 · Transactions on Machine Learning Research（TMLR）· 2026
 
 *图 3　自进化研究的分类框架。工具关注调用哪种能力，架构关注如何组织整个任务。*
 
-## 与本周四篇论文的联系
+## 与本周五篇论文的联系
 
-四篇论文主要覆盖**上下文和模型**两个方向。下表按综述框架归类，工具与架构的自进化仍待验证。
+五篇论文主要覆盖**上下文和模型**两个方向。下表按综述框架归类，工具与架构的自进化仍待验证。
 
 | 论文 | 对应方向 | 如何利用历史标注 |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ Huan-ang Gao 等 · Transactions on Machine Learning Research（TMLR）· 2026
 | [CD-MIM](cd-mim.md) | 上下文蒸馏 | 冻结分割模型，用多个已标注病例优化一对参考图像与掩码。分割新图时只需这一对模板作为参考。 |
 | [You Point, I Learn（OAIMS）](you-point-i-learn.md) | 模型更新时机 | 交互中用新预测指导前一步预测，或在图像完成后用终稿指导早期预测，保留更新后的权重。 |
 | [ExiL](exil.md) | 模型更新信号 | 将不同修正阶段的掩码分别与同一份专家终稿配对，训练解码器从不同完成度继续补全。 |
+| [ProactAgent](proactagent.md) | 上下文检索与策略更新 | 比较检索与跳过检索的后续结果，学习何时查询经验。可借鉴这一方法判断何时更换参考病例。 |
 
 <a name="图-5-当前图的收益与下一张图的收益"></a>
 
@@ -66,6 +67,6 @@ Huan-ang Gao 等 · Transactions on Machine Learning Research（TMLR）· 2026
 
 ---
 
-图 3、5、9 均来自 Gao 等的 [arXiv v4 原文](https://arxiv.org/html/2507.21046v4)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名引用。医学标注示例与四篇论文的对应关系为本笔记整理。
+图 3、5、9 均来自 Gao 等的 [arXiv v4 原文](https://arxiv.org/html/2507.21046v4)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名引用。医学标注示例与五篇论文的对应关系为本笔记整理。
 
 [返回 Week 4 索引](README.md) · [返回仓库首页](../../README.md)
