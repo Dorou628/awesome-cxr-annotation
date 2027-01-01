@@ -2,7 +2,7 @@
 
 2026 年 12 月 28 日–2027 年 1 月 1 日
 
-**[本周实验记录](experiments.md)**　[任务微调](experiments.md#tune) · [整网更新](experiments.md#whole) · [逐批学习](experiments.md#stream) · [主动询问](experiments.md#ask) · [第四击](experiments.md#fourth) · [策略消融](experiments.md#agent) · [其他方向](experiments.md#other)
+**[本周实验速览](experiments.md)**　[参数学习](experiments.md#whole) · [主动询问](experiments.md#ask) · [自动纠错](experiments.md#fourth) · [反馈筛选](experiments.md#write) · [上下文学习](experiments.md#other) · [完整记录与原图](experiments-full.md)
 
 ## 文献依据
 
